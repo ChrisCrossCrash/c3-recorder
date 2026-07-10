@@ -24,6 +24,23 @@ var recording: AudioStreamWAV
 var _samples: PackedFloat32Array
 var _recording := false
 var _player: AudioStreamPlayer
+var _audio_input := AudioInput.new()
+
+
+## Thin wrapper around [AudioServer]'s input API so it can be swapped for a
+## test double; the default implementation just forwards to [AudioServer].
+class AudioInput:
+	func set_active(active: bool) -> Error:
+		return AudioServer.set_input_device_active(active)
+
+	func get_frames_available() -> int:
+		return AudioServer.get_input_frames_available()
+
+	func get_frames(frames: int) -> PackedVector2Array:
+		return AudioServer.get_input_frames(frames)
+
+	func get_mix_rate() -> float:
+		return AudioServer.get_input_mix_rate()
 
 
 func _get_configuration_warnings() -> PackedStringArray:
@@ -39,9 +56,9 @@ func _get_configuration_warnings() -> PackedStringArray:
 func _process(_delta: float) -> void:
 	if not _recording:
 		return
-	var available := AudioServer.get_input_frames_available()
+	var available := _audio_input.get_frames_available()
 	if available > 0:
-		for frame in AudioServer.get_input_frames(available):
+		for frame in _audio_input.get_frames(available):
 			_samples.append(frame.x)
 
 
@@ -50,7 +67,7 @@ func _process(_delta: float) -> void:
 func start_recording() -> Error:
 	if _recording:
 		return OK
-	var err := AudioServer.set_input_device_active(true)
+	var err := _audio_input.set_active(true)
 	if err != OK:
 		return err
 	_samples.clear()
@@ -69,11 +86,11 @@ func stop_recording() -> AudioStreamWAV:
 	set_process(false)
 
 	# Drain any frames still buffered so the tail end of the recording isn't lost.
-	var remaining := AudioServer.get_input_frames_available()
+	var remaining := _audio_input.get_frames_available()
 	if remaining > 0:
-		for frame in AudioServer.get_input_frames(remaining):
+		for frame in _audio_input.get_frames(remaining):
 			_samples.append(frame.x)
-	AudioServer.set_input_device_active(false)
+	_audio_input.set_active(false)
 
 	recording = null if _samples.is_empty() else _to_wav(_samples)
 	recording_finished.emit(recording)
@@ -111,7 +128,7 @@ func _to_wav(samples: PackedFloat32Array) -> AudioStreamWAV:
 
 	var wav := AudioStreamWAV.new()
 	wav.format = AudioStreamWAV.FORMAT_16_BITS
-	wav.mix_rate = int(AudioServer.get_input_mix_rate())
+	wav.mix_rate = int(_audio_input.get_mix_rate())
 	wav.stereo = false
 	wav.data = pcm
 	return wav
