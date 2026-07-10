@@ -46,6 +46,21 @@ func test_initial_state_has_no_recording() -> void:
 	assert_false(_recorder.is_recording())
 
 
+func test_request_microphone_access_activates_then_deactivates_input() -> void:
+	var err := _recorder.request_microphone_access()
+	assert_eq(err, OK)
+	assert_eq(_audio.activate_calls, 2)
+	assert_false(_audio.active)
+	assert_false(_recorder.is_recording())
+
+
+func test_request_microphone_access_propagates_activation_error() -> void:
+	_audio.activate_error = ERR_UNAVAILABLE
+	var err := _recorder.request_microphone_access()
+	assert_eq(err, ERR_UNAVAILABLE)
+	assert_eq(_audio.activate_calls, 1)
+
+
 func test_start_recording_activates_input_and_sets_recording_flag() -> void:
 	var err := _recorder.start_recording()
 	assert_eq(err, OK)

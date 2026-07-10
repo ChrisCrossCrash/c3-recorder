@@ -62,6 +62,20 @@ func _process(_delta: float) -> void:
 			_samples.append(frame.x)
 
 
+## Requests microphone access without starting a recording. On Web exports,
+## the browser's permission prompt only appears when the input device is
+## activated, which otherwise happens on the first [method start_recording]
+## call; calling this early (e.g. on scene [code]_ready[/code]) surfaces the
+## prompt as soon as the page loads instead of interrupting the first
+## recording.
+func request_microphone_access() -> Error:
+	var err := _audio_input.set_active(true)
+	if err != OK:
+		return err
+	_audio_input.set_active(false)
+	return OK
+
+
 ## Starts capturing microphone input. Returns an error if the input device
 ## could not be activated (e.g. the browser denied microphone permission).
 func start_recording() -> Error:

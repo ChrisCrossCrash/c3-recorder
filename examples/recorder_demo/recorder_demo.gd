@@ -9,6 +9,7 @@ extends Control
 
 func _ready() -> void:
 	recorder.recording_finished.connect(_on_recording_finished)
+	recorder.request_microphone_access()
 
 
 func _on_record_button_button_down() -> void:
