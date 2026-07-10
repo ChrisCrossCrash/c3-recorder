@@ -17,6 +17,8 @@ extends Node
 ## [param stream] is [code]null[/code] if nothing was captured.
 signal recording_finished(stream: AudioStreamWAV)
 
+const VERSION := "v0.1.0"
+
 ## The most recently completed recording, or [code]null[/code] if none has
 ## finished yet.
 var recording: AudioStreamWAV
