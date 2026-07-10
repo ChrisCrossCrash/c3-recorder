@@ -1,0 +1,6 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dmp5m8v8rcuuc" path="res://c3_recorder/c3_recorder.gd" id="1_recorder"]
+
+[node name="C3Recorder" type="Node"]
+script = ExtResource("1_recorder")

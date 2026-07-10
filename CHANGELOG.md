@@ -6,4 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [0.1.0] - TBD
 
-TODO
+### Added
+
+- `C3Recorder` node for recording microphone input to an `AudioStreamWAV`, using `AudioServer`'s direct input API so it works on Web exports (unlike the built-in `AudioStreamMicrophone` + `AudioEffectRecord` approach, see [godotengine/godot#102316](https://github.com/godotengine/godot/issues/102316)).
+- `recorder_demo` example scene demonstrating hold-to-record, playback, and error handling.
